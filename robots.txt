@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /uk/checkout/
+Disallow: /ru/checkout/
+Disallow: /en/checkout/
+Disallow: /credits.html
+Sitemap: https://kissroom.ua/sitemap.xml
