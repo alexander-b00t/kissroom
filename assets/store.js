@@ -70,3 +70,22 @@ document.addEventListener('DOMContentLoaded', () => {
   new ResizeObserver(revealCurrent).observe(menu);
   revealCurrent();
 });
+
+// A small pointer-following tilt on catalog imagery, without moving the card.
+if (window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+  document.addEventListener('pointermove', event => {
+    const image = event.target.closest('.pcard .pimg');
+    if (!image || event.pointerType !== 'mouse') return;
+    const rect = image.getBoundingClientRect();
+    const x = Math.max(-1, Math.min(1, (event.clientX - rect.left) / rect.width * 2 - 1));
+    const y = Math.max(-1, Math.min(1, (event.clientY - rect.top) / rect.height * 2 - 1));
+    image.style.transition = 'transform 180ms ease-out';
+    image.style.transform = `perspective(900px) rotateX(${-y * 3}deg) rotateY(${x * 3}deg)`;
+  });
+  document.addEventListener('pointerout', event => {
+    const image = event.target.closest('.pcard .pimg');
+    if (!image || image.contains(event.relatedTarget)) return;
+    image.style.transition = 'transform 300ms ease-out';
+    image.style.transform = '';
+  });
+}
