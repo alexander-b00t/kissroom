@@ -56,3 +56,17 @@ window.addEventListener('storage', event => {
 window.addEventListener('pageshow', event => {
   if (event.persisted) refreshCart();
 });
+
+// Keep the selected link visible after navigation and language changes.
+document.addEventListener('DOMContentLoaded', () => {
+  const menu = document.getElementById('navMain');
+  if (!menu) return;
+  function revealCurrent() {
+    const link = menu.querySelector('.pill.on');
+    if (!link || menu.scrollWidth <= menu.clientWidth) return;
+    menu.scrollLeft += link.getBoundingClientRect().left - menu.getBoundingClientRect().left;
+  }
+  new MutationObserver(revealCurrent).observe(menu, {childList: true});
+  new ResizeObserver(revealCurrent).observe(menu);
+  revealCurrent();
+});

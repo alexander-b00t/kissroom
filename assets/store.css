@@ -35,8 +35,25 @@
   header .wrap { padding-inline: 12px }
   header .hrow { min-height: 60px; gap: 4px }
   header .logo { font-size: clamp(17px, 5vw, 22px); letter-spacing: .16em }
-  header .logo small, header #navMain { display: none }
-  header .mnav { max-height: calc(100dvh - 60px); overflow-y: auto }
+  header .logo small { display: none }
+  header #navMain {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding: 0 0 8px;
+    gap: 6px;
+  }
+  header #navMain::-webkit-scrollbar { display: none }
+  header #navMain .pill {
+    flex: none;
+    white-space: nowrap;
+    scroll-snap-align: start;
+    padding: 9px 16px;
+  }
+  header .mnav { max-height: calc(100dvh - 108px); overflow-y: auto }
   .fright input, .fright select { min-width: 0; max-width: 100% }
   .pcard { min-width: 0 }
 }
