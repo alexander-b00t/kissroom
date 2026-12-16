@@ -1,0 +1,45 @@
+@media (prefers-reduced-motion: no-preference) {
+  .kr-intro body::before {
+    content: 'KISS ROOM';
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    font: 700 clamp(24px, 7vw, 58px) 'Cormorant Garamond', Georgia, serif;
+    letter-spacing: .2em;
+    pointer-events: none;
+    animation: kr-intro 2.2s forwards;
+  }
+  .kr-intro body:focus-within::before { display: none }
+  @keyframes kr-intro {
+    0%, 74% { opacity: 1 }
+    100% { opacity: 0; visibility: hidden }
+  }
+}
+.ptext h2::before {
+  content: 'KR';
+  display: inline-grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--accent-deep);
+  font: 12px Georgia, serif;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+@media (max-width: 760px) {
+  header .wrap { padding-inline: 12px }
+  header .hrow { min-height: 60px; gap: 4px }
+  header .logo { font-size: clamp(17px, 5vw, 22px); letter-spacing: .16em }
+  header .logo small, header #navMain { display: none }
+  header .mnav { max-height: calc(100dvh - 60px); overflow-y: auto }
+  .fright input, .fright select { min-width: 0; max-width: 100% }
+  .pcard { min-width: 0 }
+}
+@media (max-width: 380px) {
+  .fgrid { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere }
+}

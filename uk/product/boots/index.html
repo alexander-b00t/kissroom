@@ -378,7 +378,9 @@ body::after{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;o
 <meta name="theme-color" content="#FBF8F3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='8'%20fill='%23F6F1EA'/%3E%3Ctext%20x='32'%20y='42'%20font-family='Georgia%2Cserif'%20font-size='26'%20font-weight='700'%20letter-spacing='1'%20fill='%23A65A3A'%20text-anchor='middle'%3EKR%3C/text%3E%3C/svg%3E">
 <style>/*R8-WEB: linkify anchors*/.pcard h2 a{color:inherit;text-decoration:none}.mnav a{display:block;width:100%;text-align:left;padding:15px clamp(18px,3vw,32px);border-bottom:1px solid var(--line);font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:inherit}.crumbs a{cursor:pointer;font-weight:400}.crumbs a:hover{text-decoration:underline}</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"KISS ROOM","url":"https://kissroom.ua/uk/","sameAs":["https://www.instagram.com/kissroom"]},{"@type":"WebSite","name":"KISS ROOM","url":"https://kissroom.ua/uk/","inLanguage":"uk"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Головна","item":{"@type":"Thing","name":"Головна","@id":"https://kissroom.ua/uk/"}},{"@type":"ListItem","position":2,"name":"Каталог","item":{"@type":"Thing","name":"Каталог","@id":"https://kissroom.ua/uk/catalog/"}},{"@type":"ListItem","position":3,"name":"Черевички «Кавова хода»"}]},{"@type":"Product","name":"Черевички «Кавова хода»","description":"Гладка шкіра, замшевий відворот, каблук-кубик.","image":"https://kissroom.ua/assets/products/boots.jpg","sku":"KR-BOOTS","brand":{"@type":"Brand","name":"KISS ROOM"},"url":"https://kissroom.ua/uk/product/boots/"}]}</script></head>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"KISS ROOM","url":"https://kissroom.ua/uk/","sameAs":["https://www.instagram.com/kissroom"]},{"@type":"WebSite","name":"KISS ROOM","url":"https://kissroom.ua/uk/","inLanguage":"uk"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Головна","item":{"@type":"Thing","name":"Головна","@id":"https://kissroom.ua/uk/"}},{"@type":"ListItem","position":2,"name":"Каталог","item":{"@type":"Thing","name":"Каталог","@id":"https://kissroom.ua/uk/catalog/"}},{"@type":"ListItem","position":3,"name":"Черевички «Кавова хода»"}]},{"@type":"Product","name":"Черевички «Кавова хода»","description":"Гладка шкіра, замшевий відворот, каблук-кубик.","image":"https://kissroom.ua/assets/products/boots.jpg","sku":"KR-BOOTS","brand":{"@type":"Brand","name":"KISS ROOM"},"url":"https://kissroom.ua/uk/product/boots/"}]}</script><link rel="stylesheet" href="../../../assets/store.css">
+<script src="../../../assets/store.js"></script>
+</head>
 <body>
 <a class="skip" href="#app" id="aSkip">До вмісту</a>
 
@@ -896,7 +898,7 @@ function setQ(v){ qStr = v; render(); const i=$('.fright input'); if(i){i.focus(
 function quickAdd(id, btn){
   const p = PRODUCTS.find(x=>x.id===id);
   const size = p.sizes.find(s=>!p.stock||(p.stock[s]||0)>0) || p.sizes[0] || null;
-  addToCart(p, size, p.colors[0]||null);
+  if(addToCart(p, size, p.colors[0]||null) === false){ openCart(); return; }
   if(btn && !btn.dataset.busy){ btn.dataset.busy='1'; const was=btn.textContent; btn.textContent=t('added');
     setTimeout(function(){ btn.textContent=was; delete btn.dataset.busy; }, 1100); }
 }
@@ -1094,11 +1096,15 @@ function attachReveals(){
 function addToCart(p, size, color){
   const key = p.id+'|'+(size||'')+'|'+(color||'');
   const hit = cart.find(i=>i.key===key);
+  if(p.stock && (hit ? hit.qty : 0) >= (p.stock[size] || 0)) return false;
   if(hit) hit.qty++; else cart.push({key, id:p.id, size, color, qty:1});
-  updateCartBadge(); renderCart();
+  cartChanged();
 }
-function setQty(key, d){ const i=cart.find(x=>x.key===key); if(!i) return; i.qty+=d; if(i.qty<1) cart=cart.filter(x=>x.key!==key); updateCartBadge(); renderCart(); }
-function removeItem(key){ cart = cart.filter(x=>x.key!==key); updateCartBadge(); renderCart(); }
+function setQty(key, d){ const i=cart.find(x=>x.key===key); if(!i) return;
+  const p = PRODUCTS.find(x=>x.id===i.id);
+  if(d>0 && p.stock && i.qty>=p.stock[i.size]) return;
+  i.qty+=d; if(i.qty<1) cart=cart.filter(x=>x.key!==key); cartChanged(); }
+function removeItem(key){ cart = cart.filter(x=>x.key!==key); cartChanged(); }
 function cartTotal(){ return cart.reduce((a,i)=>{ const p=PRODUCTS.find(x=>x.id===i.id); return a+p.price*i.qty; },0); }
 let cartLastFocus = null;
 function openCart(){ renderCart(); cartLastFocus = document.activeElement; $('#scrim').classList.add('on'); $('#drawer').classList.add('on'); const cb=$('#cartClose'); if(cb) cb.focus(); }
@@ -1168,7 +1174,7 @@ function placeOrder(ev){
   if(!f.checkValidity()){ $('#coErr').textContent = t('co_req'); const bad=f.querySelector(':invalid'); if(bad) bad.focus(); return; }
   $('#coErr').textContent = '';
   const num = 'KR-DEMO-' + String(Math.floor(1000+Math.random()*9000));
-  cart = []; updateCartBadge();
+  cart = []; saveCart(cart); updateCartBadge();
   $('#app').innerHTML = '<section class="blk"><div class="wrap done">'+
     '<div class="mark">&#10003;</div><div class="big">'+t('ok_h')+'</div>'+
     '<p class="num">'+t('ok_num')+': <b>'+num+'</b></p><br>'+
@@ -1303,6 +1309,7 @@ function render(){
   window.scrollTo(0,0);
   attachReveals();
 }
+cart = readCart(PRODUCTS);
 window.addEventListener('hashchange', render);
 render();
 </script>
