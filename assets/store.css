@@ -104,3 +104,44 @@
 @media (prefers-reduced-motion: reduce) {
   .pcard .pimg { transform: none !important; transition: none !important }
 }
+
+.kr-item .gallery,.kr-item .pinfo {min-width:0}
+.kr-item .thumbs {overflow-x:auto; padding-bottom:6px}
+.kr-item .thumbs button {flex:0 0 64px}
+.kr-item .gallery .main img {object-fit:contain}
+.kr-item .lead {white-space:pre-line; margin-top:1.75rem}
+.kr-item .vals {flex-wrap:wrap}
+
+.kr-tools {display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;border-block:1px solid var(--line);margin-bottom:clamp(24px,3vw,42px);padding:12px 0}
+.kr-tabs,.kr-fields {display:flex;align-items:center}
+.kr-tabs {gap:clamp(15px,1.5vw,25px);max-width:100%;overflow:auto;scrollbar-width:none}
+.kr-tabs::-webkit-scrollbar {display:none}
+.kr-tab {position:relative;white-space:nowrap;font-size:14px;font-weight:500;min-height:44px;color:var(--muted);padding:0 1px}
+.kr-tab sup {font-size:10px;margin-left:4px;vertical-align:super;font-variant-numeric:tabular-nums;color:var(--accent)}
+.kr-tab[aria-pressed=true],.kr-tab:hover {color:var(--ink)}
+.kr-tab[aria-pressed=true]::after {content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--accent)}
+.kr-fields {gap:10px;flex:1 1 360px;max-width:450px;min-width:0}
+.kr-fields label {position:relative;min-width:0;flex:1}
+.kr-fields label:last-child {flex:0 0 192px}
+.kr-fields svg {width:18px;height:18px;position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.kr-fields svg:last-child {left:auto;right:12px;width:15px}
+.kr-fields input,.kr-fields select {appearance:none;width:100%;height:44px;border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:0 12px 0 40px;color:var(--ink);font:inherit;font-size:14px}
+.kr-fields select {padding-right:29px;cursor:pointer}
+.kr-fields :focus-visible,.kr-tab:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:1100px){
+  .kr-tools {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:4px 0 14px}
+  .kr-fields {max-width:none}
+  .kr-tabs {gap:21px}
+}
+@media(max-width:600px){
+  .kr-fields {gap:8px}
+  .kr-fields label:last-child {flex-basis:46%}
+  .kr-fields input {font-size:16px}
+  .kr-fields select {font-size:13px;padding-left:12px;padding-right:24px}
+  .kr-fields label:last-child svg:first-child {display:none}
+  .kr-fields svg:last-child {right:7px}
+}
+@media(max-width:700px){
+  .kr-tabs {scroll-padding-inline:12px;scroll-snap-type:x proximity}
+  .kr-tab {scroll-snap-align:start}
+}
