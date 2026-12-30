@@ -23,7 +23,7 @@ function collectionRoutes(links,titles,locale){
   for(const p of collection){
     const key='product/'+p.id;
     links[key]=links.catalog+'?item='+p.id;
-    titles[key]=p.name[locale]+' — KISS ROOM';
+    titles[key]=(p.name[locale]||p.name.uk)+' — KISS ROOM';
   }
 }
 function unitPrice(p,color){return p.prices?.[color] ?? p.price}
@@ -33,15 +33,15 @@ function collectionDetail(p){
     ' onclick="pick(this);collectionChoice(this)">'+esc(color?t('colors')[v]:v)+
     (color&&p.prices?' · '+money(unitPrice(p,v)):'')+'</button>').join('');
   return `<section class="blk"><div class="wrap pgrid kr-item">
-    <div class="gallery"><div class="main"><img id="gMain" src="${p.photo}" alt="${esc(pname(p))}"></div>
-    <div class="thumbs">${p.photos.map((src,i)=>`<button class="${i?'':'on'}" aria-label="${t('t_photo')} ${i+1}" onclick="collectionPhoto(this)"><img loading="lazy" src="${src}" alt=""></button>`).join('')}</div></div>
+    <div class="gallery"><div class="main"><img id="gMain" src="${esc(p.photo)}" alt="${esc(pname(p))}"></div>
+    <div class="thumbs">${p.photos.map((src,i)=>`<button class="${i?'':'on'}" aria-label="${t('t_photo')} ${i+1}" onclick="collectionPhoto(this)"><img loading="lazy" src="${esc(src)}" alt=""></button>`).join('')}</div></div>
     <div class="pinfo"><div class="crumbs"><b onclick="go('catalog')">${t('p_crumbs')}</b> / ${p.id}</div>
     <h1>${esc(pname(p))}</h1><div class="price">${money(p.price)}</div>
     <div class="opt"><div class="lab">${t('p_size')}</div><div class="vals">${buttons(p.sizes,false)}</div></div>
     <div class="opt"><div class="lab">${t('p_color')}</div><div class="vals">${buttons(p.colors,true)}</div></div>
     <div class="buyrow"><button class="btn" onclick="buy('${p.id}')">${t('add')} · <span id="buyPr">${money(p.price)}</span></button>
     <button class="btn btn-ghost" onclick="go('catalog')">${t('back')}</button></div>
-    <p class="lead" lang="uk">${esc(p.description)}</p><a href="${p.source}" target="_blank" rel="noopener">Instagram ↗</a></div>
+    <p class="lead" lang="uk">${esc(p.description)}</p><a href="${esc(p.source)}" target="_blank" rel="noopener">Instagram ↗</a></div>
   </div></section>`;
 }
 function collectionPhoto(button){
